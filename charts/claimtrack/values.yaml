@@ -1,13 +1,12 @@
 # Name of the Secret holding POSTGRES_USER / POSTGRES_PASSWORD / POSTGRES_DB.
 # Created by hand with kubectl (never stored in git).
 dbSecretName: claimtrack-db
-
 api:
   name: claimtrack-api
   replicas: 2
   image:
-    repository: claimtrack
-    tag: v2
+    repository: ghcr.io/parthjoshi1202/claimtrack
+    tag: c78975aa6becbb77d5d90edc20601062575f5acc
     pullPolicy: IfNotPresent
   containerPort: 8000
   readinessPath: /ready
@@ -18,7 +17,6 @@ api:
       memory: 128Mi
     limits:
       memory: 256Mi
-
 postgres:
   name: postgres
   image: postgres:16
@@ -29,11 +27,8 @@ postgres:
       memory: 256Mi
     limits:
       memory: 512Mi
-
 ingress:
   enabled: true
   className: traefik
-
-
 migrations:
   enabled: true
