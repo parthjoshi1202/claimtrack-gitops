@@ -10,4 +10,21 @@ helm lint charts/claimtrack
 helm template claimtrack charts/claimtrack          # render without installing
 helm install claimtrack charts/claimtrack -n claimtrack
 ```
-Next: Argo CD watches this repo and keeps the cluster in sync with it.
+
+## Argo CD (GitOps)
+`argocd/claimtrack-app.yml` defines the Argo CD Application: it renders `charts/claimtrack` from the `main` branch into the `claimtrack` namespace, with automated sync, prune and self-heal. The Helm post-install/upgrade hook (migration Job) runs as an Argo CD PostSync hook.
+
+Bootstrap (once): `kubectl apply -f argocd/claimtrack-app.yml`. Everything after that is a git commit.
+
+## Drills
+- **C: change through git.** Changed `replicas` in values.yaml, pushed, and Argo scaled the Deployment. No kubectl.
+- **D: self-heal.** `kubectl scale --replicas=5` was reverted to 2 within seconds; a deleted Service was recreated.
+- **E: bad deploy and rollback.** Pushed a non-existent image tag: one pod hit ErrImagePull, old pods kept serving (`maxUnavailable: 0`). Rolled back with `git revert` + push; both commits stay in history.
+
+## Notes
+- Self-heal also reverts manual hotfixes during incidents: fix through git, or pause auto-sync deliberately.
+- The UI Rollback button is disabled with auto-sync on; rollback = `git revert`.
+- Argo CD polls git about every 3 minutes; use Refresh (or a webhook) for faster syncs.
+- Tested with Argo CD v3.6.4 and Traefik chart 43.0.1 on kind.
+- kind has no cloud load balancer, so an Ingress never gets a status address and Argo CD keeps it "Progressing", which blocks syncs and PostSync hooks. Fix on kind: a custom Ingress health check in argocd-cm (`resource.customizations.health.networking.k8s.io_Ingress`). Remove it on EKS, where the AWS Load Balancer Controller sets a real address.
+- Argo CD was stuck syncing. The status said it was waiting for the Ingress to be healthy. I found that Argo's Ingress health check needs a load balancer address, which kind doesn't provide, so I added a custom health check for the local environment, and noted it must be removed on EKS.
