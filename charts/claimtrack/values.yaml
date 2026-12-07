@@ -7,7 +7,7 @@ api:
   replicas: 2
   image:
     repository: claimtrack
-    tag: v2
+    tag: does-not-exist
     pullPolicy: IfNotPresent
   containerPort: 8000
   readinessPath: /ready
