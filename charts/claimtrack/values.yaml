@@ -4,7 +4,7 @@ dbSecretName: claimtrack-db
 
 api:
   name: claimtrack-api
-  replicas: 3
+  replicas: 2
   image:
     repository: claimtrack
     tag: v2
