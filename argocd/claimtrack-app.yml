@@ -1,0 +1,16 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: claimtrack
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/parthjoshi1202/claimtrack-gitops.git
+    targetRevision: main
+    path: charts/claimtrack
+    helm:
+      releaseName: claimtrack
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: claimtrack
