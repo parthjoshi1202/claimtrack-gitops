@@ -32,3 +32,6 @@ ingress:
   className: traefik
 migrations:
   enabled: true
+
+monitoring:
+  enabled: true
