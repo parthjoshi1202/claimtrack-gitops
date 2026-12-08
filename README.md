@@ -28,3 +28,9 @@ Bootstrap (once): `kubectl apply -f argocd/claimtrack-app.yml`. Everything after
 - Tested with Argo CD v3.6.4 and Traefik chart 43.0.1 on kind.
 - kind has no cloud load balancer, so an Ingress never gets a status address and Argo CD keeps it "Progressing", which blocks syncs and PostSync hooks. Fix on kind: a custom Ingress health check in argocd-cm (`resource.customizations.health.networking.k8s.io_Ingress`). Remove it on EKS, where the AWS Load Balancer Controller sets a real address.
 - Argo CD was stuck syncing. The status said it was waiting for the Ingress to be healthy. I found that Argo's Ingress health check needs a load balancer address, which kind doesn't provide, so I added a custom health check for the local environment, and noted it must be removed on EKS.
+## How a change reaches the cluster
+1. A PR is merged to `main` in [claimtrack](https://github.com/parthjoshi1202/claimtrack).
+2. GitHub Actions builds a linux/amd64 image, pushes `ghcr.io/parthjoshi1202/claimtrack:<commit sha>`, and commits the new tag to `charts/claimtrack/values.yaml` here (author: github-actions[bot]).
+3. Argo CD sees the commit and syncs; the migration Job runs as a PostSync hook.
+
+CI never touches the cluster (pull-based deployment). The bot pushes with a fine-grained token scoped to this repo only (contents: read/write).
