@@ -1,0 +1,11 @@
+{{- if .Values.monitoring.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.api.name }}-dashboard
+  labels:
+    grafana_dashboard: "1"
+data:
+  claimtrack.json: |-
+{{ .Files.Get "dashboards/claimtrack.json" | indent 4 }}
+{{- end }}
