@@ -6,7 +6,7 @@ api:
   replicas: 2
   image:
     repository: ghcr.io/parthjoshi1202/claimtrack
-    tag: 9d3a3b62e37a80fafbbd0b7d0b44c7a07831ee9e
+    tag: does-not-exist #9d3a3b62e37a80fafbbd0b7d0b44c7a07831ee9e
     pullPolicy: IfNotPresent
   containerPort: 8000
   readinessPath: /ready
